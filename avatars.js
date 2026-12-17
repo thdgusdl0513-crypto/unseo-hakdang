@@ -1,6 +1,6 @@
 /* 몽원학당 · characters: chibi hanbok + gat, bipedal animals, drawn faces with expressions */
-const EYE=std(0x1a1414),SCARF=std(0xc4584a,{emissive:0x3a1008}),IVORY=std(0xfbf6ec,{emissive:0x4a463c}),PINKPAD=std(0xf2a6ae,{emissive:0x401818});
-const GATM=new THREE.MeshToonMaterial({color:0x1a1512,gradientMap:GRAD,transparent:true,opacity:.84,depthWrite:false}),BEAD=std(0xe0a64a,{emissive:0x3a2008});
+const EYE=std(0x3a2b2a),SCARF=std(0xc4584a,{emissive:0x3a1008}),IVORY=std(0xfbf6ec,{emissive:0x4a463c}),PINKPAD=std(0xf2a6ae,{emissive:0x401818});
+const GATM=new THREE.MeshToonMaterial({color:0x342c2b,gradientMap:GRAD,transparent:true,opacity:.84,depthWrite:false}),BEAD=std(0xe0a64a,{emissive:0x3a2008});
 const fur=c=>std(c,{emissive:new THREE.Color(c).multiplyScalar(.16)});
 const AVATARS=[
  {id:'girl',name:'여학생 · 한복 치마',emo:'👧',type:'human',fem:true},
@@ -35,16 +35,42 @@ const FACES=[['base','🙂','기본'],['smile','😊','웃음'],['joy','🤩','�
 
 /* ---------- drawn faces ---------- */
 function lookPick(look,key,def){try{const i=look&&look.c&&look.c[key];return i&&typeof PALETTE!=='undefined'&&PALETTE[i]?PALETTE[i][1]:def;}catch(e){return def;}}
-const AV_GRAD=(()=>{const v=[66,80,96,112,128,144,160,176,192,206,218,228];const d=new Uint8Array(v.length*3);v.forEach((x,i)=>d.set([x,x,x],i*3));const t=new THREE.DataTexture(d,v.length,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
-const AV_SOFT=new Map();
-function softenAvatar(A){A.root.traverse(o=>{const m=o.material;if(!m||!m.isMeshToonMaterial||m.gradientMap===AV_GRAD||m===GATM||m.transparent&&m.opacity<.95)return;let c=AV_SOFT.get(m);if(!c){c=m.clone();c.gradientMap=AV_GRAD;c.needsUpdate=true;AV_SOFT.set(m,c);AV_SOFT.set(c,c);}o.material=c;});}
+/* Clean storybook watercolor: smooth pigment shading on the 3D meshes.
+   No paper grain, noise, displacement or full-screen filters. */
+const AV_GRAD=(()=>{const n=32,d=new Uint8Array(n*3);for(let i=0;i<n;i++){const x=i/(n-1),v=Math.round(110+137*(x*x*(3-2*x)));d.set([v,v,v],i*3);}const t=new THREE.DataTexture(d,n,1,THREE.RGBFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
+const AV_SOFT=new WeakMap();
+function avatarPaintMaterial(m){
+  if(!m||!m.isMeshToonMaterial)return m;
+  if(AV_SOFT.has(m))return AV_SOFT.get(m);
+  const c=m.clone();c.gradientMap=AV_GRAD;
+  // Preserve transparency, textures, base colors and wardrobe compatibility.
+  // Face decals remain crisp; solid forms receive a smooth painted edge and wash.
+  if(!m.map && !m.transparent){
+    c.onBeforeCompile=function(shader){
+      const token='#include <normal_fragment_begin>';
+      if(shader.fragmentShader.includes(token))shader.fragmentShader=shader.fragmentShader.replace(token,token+`
+        float avRim = pow(1.0-clamp(abs(normal.z),0.0,1.0),2.0);
+        float avWash = smoothstep(-0.65,0.82,normal.y*0.76-normal.x*0.30+normal.z*0.16);
+        float avLum = dot(diffuseColor.rgb,vec3(0.299,0.587,0.114));
+        vec3 avPigment = mix(diffuseColor.rgb,vec3(avLum),0.16);
+        vec3 avLight = mix(avPigment,vec3(1.0,0.94,0.86),0.16*avWash);
+        vec3 avShadow = avLight*vec3(0.87,0.85,0.88);
+        diffuseColor.rgb = mix(avLight,avShadow,0.64*avRim);
+      `);
+    };
+    c.customProgramCacheKey=()=> 'mongwon-clean-painted-avatar-v1';
+    if(c.emissive)c.emissive.multiplyScalar(0.58);
+  }
+  c.needsUpdate=true;AV_SOFT.set(m,c);AV_SOFT.set(c,c);return c;
+}
+function softenAvatar(A){A.root.traverse(o=>{if(!o.material)return;if(Array.isArray(o.material))o.material=o.material.map(avatarPaintMaterial);else o.material=avatarPaintMaterial(o.material);});}
 const FACE_CACHE={};
 function faceTex(cfg,expr){const key=cfg.id+'|'+expr;if(FACE_CACHE[key])return FACE_CACHE[key];
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';
   const K=cfg.type==='human'?'human':cfg.type==='dino'?'dragon':cfg.type==='beast'?cfg.sp:cfg.type==='pet'?cfg.k:cfg.type;
-  const ink=K==='human'?'#2a1c16':'#33241c';const big=K==='human';
+  const ink=K==='human'?'#49342f':'#43332f';const big=K==='human';
   const ex={human:40,cat:36,dog:36,frog:46,turtle:34,bird:24,dragon:38,totem:44,goblin:38}[K],ey={human:132,cat:122,dog:118,frog:104,turtle:124,bird:118,dragon:112,totem:108,goblin:124}[K];
-  const er=K==='totem'?[13,15]:K==='goblin'?[12,14]:big?[14,18]:K==='bird'?[7,8]:cfg.mask==='sapsal'?[8,10]:[10,12];
+  const er=K==='totem'?[13,15]:K==='goblin'?[12,14]:big?[12,15]:K==='bird'?[8,9]:cfg.mask==='sapsal'?[8,10]:[10,12];
   // markings
   if(cfg.mask==='corgi'){g.fillStyle='#fff';g.beginPath();g.ellipse(128,182,72,52,0,0,PI*2);g.fill();g.beginPath();g.moveTo(118,60);g.quadraticCurveTo(128,40,138,60);g.lineTo(150,150);g.lineTo(106,150);g.closePath();g.fill();}
   if(cfg.mask==='shiba'){g.fillStyle='#fbefe0';g.beginPath();g.ellipse(128,178,66,44,0,0,PI*2);g.fill();[-1,1].forEach(s=>{g.beginPath();g.ellipse(128+s*ex,ey-26,9,6,0,0,PI*2);g.fill();});}
@@ -55,13 +81,13 @@ function faceTex(cfg,expr){const key=cfg.id+'|'+expr;if(FACE_CACHE[key])return F
   if(K==='totem'){g.fillStyle=cfg.blushC||'#f08a8a';[-1,1].forEach(s=>{g.beginPath();g.ellipse(128+s*84,150,18,11,0,0,PI*2);g.fill();});g.strokeStyle='#3a2416';g.lineWidth=7;[-1,1].forEach(s=>{g.beginPath();g.moveTo(128+s*20,ey-36);g.quadraticCurveTo(128+s*46,ey-50,128+s*72,ey-34);g.stroke();});}
   if(K==='goblin'){g.strokeStyle='#3a2416';g.lineWidth=8;[-1,1].forEach(s=>{g.beginPath();g.moveTo(128+s*18,ey-30);g.lineTo(128+s*58,ey-38);g.stroke();});}
   // blush
-  g.fillStyle=expr==='shy'?'#f08a96':'#f7b8bc';[-1,1].forEach(s=>{g.beginPath();g.ellipse(128+s*(ex+(big?26:22)),ey+(big?30:26),big?20:16,big?11:9,0,0,PI*2);g.fill();});
+  [-1,1].forEach(s=>{const x=128+s*(ex+(big?24:20)),y=ey+(big?28:24),rx=big?22:19,ry=big?13:11;g.save();g.translate(x,y);g.scale(rx,ry);const wash=g.createRadialGradient(0,0,0,0,0,1);wash.addColorStop(0,expr==='shy'?'rgba(218,111,115,.90)':'rgba(225,133,121,.78)');wash.addColorStop(.48,'rgba(232,151,139,.56)');wash.addColorStop(1,'rgba(239,168,151,0)');g.fillStyle=wash;g.beginPath();g.arc(0,0,1,0,PI*2);g.fill();g.restore();});
   if(expr==='shy'){g.strokeStyle='#d8606e';g.lineWidth=2.5;[-1,1].forEach(s=>{for(let k=0;k<3;k++){const x=128+s*(ex+18)+k*8-8;g.beginPath();g.moveTo(x,ey+24);g.lineTo(x-5,ey+36);g.stroke();}});}
   // eyes
-  g.fillStyle=ink;g.strokeStyle=ink;g.lineWidth=big?6:5;
+  g.fillStyle=ink;g.strokeStyle=ink;g.lineWidth=big?4.7:4.2;
   const dotEye=(x,scale)=>{scale=scale||1;if(cfg.eye){g.fillStyle=cfg.eye;g.beginPath();g.ellipse(x,ey,er[0]*1.15*scale,er[1]*1.15*scale,0,0,PI*2);g.fill();g.fillStyle=ink;g.beginPath();g.ellipse(x,ey,er[0]*.45*scale,er[1]*.95*scale,0,0,PI*2);g.fill();}
     else{if(cfg.eyeRing||K==='totem'){g.fillStyle='#fff';g.beginPath();g.ellipse(x,ey,er[0]*1.6*scale,er[1]*1.5*scale,0,0,PI*2);g.fill();}g.fillStyle=ink;g.beginPath();g.ellipse(x,ey,er[0]*scale,er[1]*scale,0,0,PI*2);g.fill();}
-    g.fillStyle='#fff';g.beginPath();g.arc(x+er[0]*.35*scale,ey-er[1]*.4*scale,Math.max(2.5,er[0]*.35*scale),0,PI*2);g.fill();if(big){g.beginPath();g.arc(x-er[0]*.35,ey+er[1]*.45,2.5,0,PI*2);g.fill();}g.fillStyle=ink;};
+    g.fillStyle='#fff8ed';g.beginPath();g.arc(x+er[0]*.35*scale,ey-er[1]*.4*scale,Math.max(2.5,er[0]*.35*scale),0,PI*2);g.fill();if(big){g.beginPath();g.arc(x-er[0]*.35,ey+er[1]*.45,2.5,0,PI*2);g.fill();}g.fillStyle=ink;};
   [-1,1].forEach(s=>{const x=128+s*ex;
     if(expr==='base')dotEye(x);
     else if(expr==='wow')dotEye(x,1.3);
@@ -74,7 +100,7 @@ function faceTex(cfg,expr){const key=cfg.id+'|'+expr;if(FACE_CACHE[key])return F
   if(expr==='sleepy'){g.font='bold 30px sans-serif';g.fillStyle='#5a6ea0';g.fillText('z',196,70);g.font='bold 20px sans-serif';g.fillText('z',214,48);}
   // nose / mouth
   const my={human:176,cat:160,dog:162,frog:150,turtle:166,bird:150,dragon:160,totem:178,goblin:178}[K];
-  g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=4.5;
+  g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=3.8;
   const open=expr==='joy'||expr==='smile'&&K!=='human';
   if(K==='dog'){g.beginPath();g.ellipse(128,my-14,12,8,0,0,PI*2);g.fill();}
   if(K==='cat'){g.fillStyle='#e88a9a';g.beginPath();g.moveTo(121,my-14);g.lineTo(135,my-14);g.lineTo(128,my-6);g.closePath();g.fill();g.fillStyle=ink;g.strokeStyle='rgba(60,40,30,.55)';g.lineWidth=2.5;[-1,1].forEach(s=>[0,10].forEach(dy=>{g.beginPath();g.moveTo(128+s*34,my-8+dy);g.lineTo(128+s*70,my-14+dy*1.4);g.stroke();}));g.strokeStyle=ink;g.lineWidth=4.5;}
@@ -93,7 +119,7 @@ function faceTex(cfg,expr){const key=cfg.id+'|'+expr;if(FACE_CACHE[key])return F
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;FACE_CACHE[key]=t;return t;}
 function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=i/10*PI*2-PI/2,rr=i%2?r*.45:r;g[i?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
 function faceDecal(head,r,cfg,sx,sy,sz,lift){const geo=new THREE.SphereGeometry(r*1.022,36,26,PI*1.5-PI*.42,PI*.84,PI*.5-PI*.34,PI*.66);
-  const m=new THREE.MeshToonMaterial({map:faceTex(cfg,'base'),alphaTest:.3,gradientMap:GRAD,emissive:0x2a2420});
+  const m=new THREE.MeshToonMaterial({map:faceTex(cfg,'base'),alphaTest:.06,transparent:true,depthWrite:false,gradientMap:AV_GRAD,emissive:0x14100e});
   const d=new THREE.Mesh(geo,m);d.scale.set(sx||1,sy||1,sz||1);d.position.y=lift||0;d.renderOrder=2;head.add(d);return d;}
 
 /* ---------- gat & hanbok bits ---------- */
@@ -117,7 +143,7 @@ function dragonSphere(parent,r,mat,x,y,z,sx=1,sy=1,sz=1){return sph(parent,r,mat
 /* 검은 점눈 + 복숭아 볼 + 작은 ω 미소: 눈을 별도 3D 표면으로 만들어 프릴/얼굴에 가려지지 않게 한다. */
 function addKawaiiFace(A,head,o){
   const r=o.r, sx=o.sx||1, sy=o.sy||1, sz=o.sz||1, shift=o.shift||0;
-  const dark=new THREE.MeshBasicMaterial({color:0x30252a});
+  const dark=new THREE.MeshBasicMaterial({color:0x49332e});
   const pink=new THREE.MeshBasicMaterial({color:o.pink||0xf4b1a2,transparent:true,opacity:.88,depthWrite:false});
   const white=new THREE.MeshBasicMaterial({color:0xffffff});
   // 원래 머리보다 전방(−Z)으로 배치: 2겹 얼굴인 트리케라톱스도 눈이 보이도록.
@@ -146,7 +172,7 @@ function addKawaiiFace(A,head,o){
   const face={set(expr){
     openEyes.visible=!['blink','sleepy','joy'].includes(expr);
     closedEyes.visible=!openEyes.visible;
-    smile.visible=false;
+    smile.visible=!['wow','joy','sleepy','focus'].includes(expr);
     openMouth.visible=['wow','joy'].includes(expr);
     sleepMouth.visible=['sleepy','focus'].includes(expr);
   }};
@@ -279,10 +305,10 @@ function makeAvatar(id,look){if(id==='shiba')id='sapsal';const cfg=AVMAP[id]||AV
     [-1,1].forEach((s,i)=>{const g=new THREE.Group();g.position.set(s*.22,1.06,0);g.rotation.z=s*.2;B.add(g);A.sleeves.push(sph(g,.1,fem?IVORY:main,0,-.17,0,1,1.9,1));sph(g,.055,skin,0,-.36,0);A.arms.push({g,ph:i?0:PI,s});});
     const head=new THREE.Group();head.position.y=1.5;B.add(head);A.head=head;
     sph(head,.4,skin,0,0,0,1,.96,.95);A.face=faceDecal(head,.4,cfg,1,.96,.95);
-    if(fem){const hair=std(0x1e1a1a,{emissive:0x0a0808});const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16,0,PI*2,0,PI*.5),hair);cap.position.set(0,.03,.03);cap.rotation.x=.32;head.add(cap);
+    if(fem){const hair=std(0x40302b,{emissive:0x0a0808});const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16,0,PI*2,0,PI*.5),hair);cap.position.set(0,.03,.03);cap.rotation.x=.32;head.add(cap);
       const side=new THREE.Mesh(new THREE.CylinderGeometry(.43,.45,.36,24,1,true,.9-PI,PI*2-1.8),hair);side.material.side=THREE.DoubleSide;side.position.y=-.12;head.add(side);
       const bang=new THREE.Mesh(new THREE.SphereGeometry(.42,24,10,PI*1.5-.95,1.9,PI*.22,PI*.2),hair);bang.material.side=THREE.DoubleSide;bang.scale.set(1.02,1,1.04);head.add(bang);}
-    else{const hair=std(0x7a5a42,{emissive:0x1a120c});const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16,0,PI*2,0,PI*.52),hair);cap.position.set(0,.03,.03);cap.rotation.x=.34;head.add(cap);
+    else{const hair=std(0x765746,{emissive:0x1a120c});const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16,0,PI*2,0,PI*.52),hair);cap.position.set(0,.03,.03);cap.rotation.x=.34;head.add(cap);
       for(let k=0;k<5;k++){const a=-.6+k*.3;sph(head,.1,hair,Math.sin(a)*.3,.3+Math.cos(k*1.7)*.025,-Math.cos(a)*.27,1.1,.6,.8);}sph(head,.08,hair,.05,.42,-.05);}
     A.gat=makeGat(head,.33,1.02,-.1);avatarBook(A,.98,-.42);A.h=2.4;A.waddle=.03;
     A.fit={y0:.42,y1:1.17,r1:.2,r0:.25,neck:1.15,legTop:.36,legLen:.3,legR:.1,sleeve:[.1,1.9,-.17],human:true};A.headR=.4;A.headS=[1,.96,.95];}
@@ -295,7 +321,7 @@ function makeAvatar(id,look){if(id==='shiba')id='sapsal';const cfg=AVMAP[id]||AV
     const head=new THREE.Group();head.position.y=1.18;B.add(head);A.head=head;
     sph(head,.42,F,0,0,0,1.1,.94,1);A.face=faceDecal(head,.42,cfg,1.1,.94,1);
     [-1,1].forEach(s=>{
-      if(cfg.ear==='cat'){const e=new THREE.Mesh(new THREE.ConeGeometry(.14,.3,4),F);e.position.set(s*.27,.33,0);e.rotation.set(0,PI/4,-s*.3);head.add(e);const ei=new THREE.Mesh(new THREE.ConeGeometry(.08,.2,4),PINKPAD);ei.position.set(s*.27,.31,-.05);ei.rotation.set(0,PI/4,-s*.3);head.add(ei);}
+      if(cfg.ear==='cat'){const e=new THREE.Mesh(new THREE.ConeGeometry(.14,.3,12),F);e.position.set(s*.27,.33,0);e.rotation.set(0,PI/4,-s*.3);head.add(e);const ei=new THREE.Mesh(new THREE.ConeGeometry(.08,.2,12),PINKPAD);ei.position.set(s*.27,.31,-.05);ei.rotation.set(0,PI/4,-s*.3);head.add(ei);}
       else if(cfg.ear==='dog'||cfg.ear==='big'){const big=cfg.ear==='big';const e=new THREE.Mesh(new THREE.ConeGeometry(big?.19:.14,big?.5:.32,big?12:6),F);e.scale.z=.55;e.position.set(s*(big?.26:.27),big?.42:.34,.02);e.rotation.z=-s*(big?.32:.28);head.add(e);const ei=new THREE.Mesh(new THREE.ConeGeometry(big?.11:.08,big?.36:.22,10),std(0xfbe0d8));ei.scale.z=.4;ei.position.set(s*(big?.26:.27),big?.4:.32,-.03);ei.rotation.z=-s*(big?.32:.28);head.add(ei);}
       else if(cfg.ear==='round'){sph(head,.12,F,s*.3,.3,.02,1,1,.6);sph(head,.07,std(0x3a3036),s*.3,.31,-.03,1,1,.4);}
       else if(cfg.ear==='none'){}
@@ -393,9 +419,9 @@ function makeAvatar(id,look){if(id==='shiba')id='sapsal';const cfg=AVMAP[id]||AV
     const n0=B.children.length;const col=new THREE.Mesh(new THREE.TorusGeometry(.26,.04,6,20),IVORY);col.rotation.x=PI/2;col.position.y=.3;col.scale.set(1.3,1.3,1);B.add(col);
     A.garb=B.children.slice(n0);A.gat=makeGat(head,.42,.78,-.1);A.hop=true;avatarBook(A,.5,-.62);A.h=1.95;
     A.fit={y0:.24,y1:.66,r1:.55,r0:.4,neck:.62,bird:true,cy:.68,br:.54};A.headR=.52;A.headS=[1,.95,.95];}
-  softenAvatar(A);
   A.setFace=function(expr){if(!A.face||A.expr===expr)return;A.expr=expr;A.face.material.map=faceTex(cfg,expr);};
   if(typeof applyLook==='function'&&look)applyLook(A,look);
+  softenAvatar(A);
   return A;}
 function animateAvatar(A,ph,amt,t,sit){const B=A.bob;
   if(sit){B.position.y=Math.sin(t*1.6)*.01;B.rotation.z=0;A.legs.forEach(l=>l.g.rotation.x=(A.cfg.type==='bird'||A.cfg.dragonStyle==='west')?0:PI/2.1);const rd=A.reading&&A.book&&A.book.visible;

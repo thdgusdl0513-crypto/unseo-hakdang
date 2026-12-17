@@ -3,14 +3,14 @@ const MONTHS={1:['snow','한겨울 눈','❄️'],2:['snow','겨울 끝자락','
 let SEASON=null;
 function makeSeason(month,tod){const [key,name,ico]=MONTHS[month];const S={month,key,name,ico,tod};
   const snowy=key==='snow'||key==='xmas';S.snow=snowy;S.rain=key==='rain';
-  S.leaf={1:null,2:null,3:0xf6c6d2,4:0xf4b4c6,5:0x86c060,6:0x5c9c40,7:0x4c8a3a,8:0x4c8c36,9:0xa9b444,10:0xd9782a,11:0xc8452c,12:null}[month];
+  S.leaf={1:null,2:null,3:0xf6c6d2,4:0xf4b4c6,5:0xa6c598,6:0x91b188,7:0x83a58c,8:0x95b28b,9:0xc3bd85,10:0xd69b70,11:0xbc7665,12:null}[month];
   S.leaf2={9:0xd8c048,10:0xe8a830,11:0xe8b438}[month]||null;S.blossom=month===3||month===4;S.someBlossom=month===5;
-  S.ground={snow:0xe6edf2,xmas:0xe6edf2,spring:0x6c9a52,birthday:0x6aa04c,summer:0x4f8a3c,rain:0x46683a,autumn:month===9?0x7a8a44:0x8a7444,halloween:0x6a6440}[key];
-  const day={snow:0xc9d6e2,xmas:0xc4d2e2,spring:0xc8dcea,birthday:0xbfe2f2,summer:0x8ec8ee,rain:0x8c99a3,autumn:0xd6d0b8,halloween:0xd0a07a}[key];
-  const night={halloween:0x1d1030,xmas:0x0f1a33,rain:0x111a1f}[key]||0x0e1a24;
+  S.ground={snow:0xe6edf2,xmas:0xe6edf2,spring:0xc4d4ad,birthday:0xb9cba2,summer:0xa4bc92,rain:0x9dae9c,autumn:month===9?0xc0bd94:0xc8af86,halloween:0xb4a587}[key];
+  const day={snow:0xc9d6e2,xmas:0xc4d2e2,spring:0xc8dcea,birthday:0xbfe2f2,summer:0xb7d5e6,rain:0xa7b7c4,autumn:0xd6d0b8,halloween:0xd8b69c}[key];
+  const night={halloween:0x393044,xmas:0x26374f,rain:0x2c3b46}[key]||0x283b4e;
   S.sky=tod==='day'?day:tod==='dusk'?new THREE.Color(day).lerp(new THREE.Color(0xe08a5a),.55).getHex():night;
   S.fogD=S.rain?.03:tod==='night'?.022:.014;
-  S.hemi=tod==='day'?(S.rain?.75:.95):tod==='dusk'?.65:.42;S.sun=tod==='day'?(S.rain?.4:1.05):tod==='dusk'?.55:.3;
+  S.hemi=tod==='day'?(S.rain?.85:1.0):tod==='dusk'?.8:.62;S.sun=tod==='day'?(S.rain?.42:.83):tod==='dusk'?.50:.32;
   S.sunColor=tod==='day'?0xfff2dc:tod==='dusk'?0xffb37a:0x9fb6dc;S.night=tod!=='day';
   return S;}
 function autoTod(){const h=new Date().getHours();return h>=6&&h<17?'day':h>=17&&h<19?'dusk':'night';}
@@ -48,9 +48,9 @@ function particles(G,n,o){const pos=new Float32Array(n*3),col=new Float32Array(n
 function tree(G,x,z,s,S,kind){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);G.add(g);const tips=[];const up=new THREE.Vector3(0,1,0);
   function seg(a,b,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.68,r,a.distanceTo(b),6),MAT.bark);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());g.add(m);}
   (function br(p,dir,len,r,dep){const e=p.clone().add(dir.clone().multiplyScalar(len));seg(p,e,r);if(dep===0){tips.push(e);return;}if(dep<=2)tips.push(e);const k=dep===3?2:2+(rnd()<.5?1:0);for(let i=0;i<k;i++)br(e,dir.clone().add(new THREE.Vector3(R(-.8,.8),R(0,.5),R(-.8,.8))).normalize(),len*.72,r*.62,dep-1);})(new THREE.Vector3(),new THREE.Vector3(R(-.2,.2),1,R(-.2,.2)).normalize(),1.8,.26,3);
-  if(S.leaf||S.leaf2){const per=S.blossom?13:16,geo=new THREE.IcosahedronGeometry(S.blossom?.11:.17,0);const im=new THREE.InstancedMesh(geo,std(0xffffff,{emissive:S.blossom?0x3a1520:0x101808,roughness:.8}),tips.length*per);let i=0;
+  if(S.leaf||S.leaf2){const per=S.blossom?13:16,geo=new THREE.IcosahedronGeometry(S.blossom?.12:.19,1);const im=new THREE.InstancedMesh(geo,std(0xffffff,{emissive:S.blossom?0x3a1520:0x101808,roughness:.8}),tips.length*per);let i=0;
     tips.forEach(t=>{for(let j=0;j<per;j++){dummy.position.set(t.x+R(-.5,.5),t.y+R(-.35,.4),t.z+R(-.5,.5));dummy.rotation.set(rnd()*3,rnd()*3,0);dummy.scale.setScalar(R(.6,1.4));dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
-      let c=S.leaf;if(S.leaf2&&rnd()<.4)c=S.leaf2;if(S.someBlossom&&rnd()<.25)c=0xf6c0d0;if(S.blossom&&rnd()<.15)c=0xfff4f2;im.setColorAt(i,tmpC.set(c).offsetHSL(R(-.015,.015),0,R(-.06,.06)));i++;}});g.add(im);}
+      let c=S.leaf;if(S.leaf2&&rnd()<.4)c=S.leaf2;if(S.someBlossom&&rnd()<.25)c=0xf6c0d0;if(S.blossom&&rnd()<.15)c=0xfff4f2;im.setColorAt(i,tmpC.set(c).offsetHSL(R(-.015,.015),0,R(-.035,.035)));i++;}});g.add(im);}
   else if(S.snow){tips.forEach(t=>{if(rnd()<.5)sph(g,.12,MAT.white,t.x,t.y+.05,t.z,1.4,.4,1.4);});}
   return g;}
 function pine(G,x,z,s,S){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);G.add(g);cyl(g,.12,.2,1.6,6,MAT.bark,0,.8,0);
@@ -100,7 +100,7 @@ function hall(G,o){const g=new THREE.Group();g.position.set(o.x,0,o.z);g.rotatio
 /* ---------- campus ---------- */
 const DOORS={library:{x:0,z:-14.5,back:{x:0,z:-12.8}},basics:{x:-13,z:-14.5,back:{x:-13,z:-12.8}},potion:{x:13,z:-14.5,back:{x:13,z:-12.8}},herbs:{x:-20.5,z:-5,back:{x:-18.8,z:-5}},training:{x:-20.5,z:11,back:{x:-18.8,z:11}},dorm:{x:20.5,z:3,back:{x:18.8,z:3}},sauna:{x:18.0,z:15.2,back:{x:16.9,z:15.2}}};
 function buildCampus(S){reseed(21);const G=new THREE.Group();const T=[];const sp={id:'campus',G,tick:T,bounds:[-20.5,20.5,-14.5,22],obs:[],seats:[],triggers:[],doors:[],spawn:{x:0,z:15}};
-  const gm=std(S.ground,{map:TEX.moss,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,110),gm);ground.rotation.x=-PI/2;G.add(ground);
+  const gm=std(S.ground,{roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,110),gm);ground.rotation.x=-PI/2;G.add(ground);
   const pave=std(0xffffff,{map:TEX.paving,roughness:.95});const pm=new THREE.Mesh(new THREE.CircleGeometry(7.5,40),std(S.snow?0xdfe6ea:0xffffff,{map:ctex(256,256,(g)=>{g.drawImage(TEX.paving.image,0,0);},[4,4]),roughness:.95}));pm.rotation.x=-PI/2;pm.position.set(0,.02,-3);G.add(pm);
   const path=(x1,z1,x2,z2,w)=>{const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);const t=ctex(64,256,(g)=>{g.drawImage(TEX.paving.image,0,0,64,256);},[1,Math.max(1,Math.round(L/3))]);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),std(S.snow?0xdfe6ea:0xffffff,{map:t,roughness:.95}));m.rotation.x=-PI/2;m.rotation.z=-Math.atan2(dx,dz)+PI;m.position.set((x1+x2)/2,.015,(z1+z2)/2);G.add(m);};
   path(0,4,0,22,3);path(0,-10,0,-16,3);path(-5,-7,-13,-16,2.4);path(5,-7,13,-16,2.4);path(-7,-4,-22,-5,2.4);path(-6,0,-22,11,2.4);path(7,-2,22,3,2.6);
@@ -113,7 +113,7 @@ function buildCampus(S){reseed(21);const G=new THREE.Group();const T=[];const sp
   {const g=new THREE.Group();g.position.set(-25.5,0,-5);g.rotation.y=PI/2;G.add(g);box(g,9,.3,6.5,MAT.stone,0,.15,0);const gw=new THREE.Mesh(new THREE.BoxGeometry(8.4,3.4,6),MAT.glass);gw.position.y=2;g.add(gw);
     for(let i=0;i<=6;i++){box(g,.1,3.4,.1,MAT.woodDark,-4.2+i*1.4,2,3);box(g,.1,3.4,.1,MAT.woodDark,-4.2+i*1.4,2,-3);}box(g,8.6,.12,.12,MAT.woodDark,0,3.7,3);box(g,8.6,.12,.12,MAT.woodDark,0,3.7,-3);
     [-1,1].forEach(s=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(8.6,3.5),MAT.glass);r.position.set(0,4.5,s*1.55);r.rotation.x=-PI/2+s*-.52;g.add(r);});box(g,8.6,.14,.14,MAT.woodDark,0,5.35,0);
-    for(let i=0;i<14;i++){sph(g,R(.3,.6),std([0x4c8a3a,0x6aa84a,0x3a7a4a][i%3]),R(-3.6,3.6),R(.5,1.2),R(-2.4,2.4));}for(let i=0;i<6;i++){const gl=glow(0xffe8a0,1,.5);gl.position.set(R(-3,3),R(1,3),R(-2,2));g.add(gl);}
+    for(let i=0;i<14;i++){sph(g,R(.3,.6),std([0x83a58c,0x6aa84a,0x3a7a4a][i%3]),R(-3.6,3.6),R(.5,1.2),R(-2.4,2.4));}for(let i=0;i<6;i++){const gl=glow(0xffe8a0,1,.5);gl.position.set(R(-3,3),R(1,3),R(-2,2));g.add(gl);}
     const door=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.4),new THREE.MeshBasicMaterial({color:0xcff0c0}));door.position.set(0,1.5,3.04);g.add(door);const L=makeLabel('약초학 온실 · 전공선택');L.sprite.position.set(0,6.4,2);L.sprite.scale.set(3.2,.6,1);g.add(L.sprite);}
   // training pavilion
   {const g=new THREE.Group();g.position.set(-25.5,0,11);g.rotation.y=PI/2;G.add(g);box(g,9,.5,7,MAT.stone,0,.25,0);const fl=new THREE.Mesh(new THREE.PlaneGeometry(8.4,6.4),std(0xffffff,{map:TEX.floorLight}));fl.rotation.x=-PI/2;fl.position.y=.52;g.add(fl);
@@ -164,7 +164,7 @@ function ridgeMesh(G,o){const n=Math.ceil((o.x1-o.x0)/2.5)+1;const pos=[],col=[]
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:!!o.fog,side:THREE.DoubleSide}));m.position.set(o.px||0,0,o.pz||0);m.rotation.y=o.ry||0;G.add(m);return m;}
 function mountainsKR(G,S){const sky=new THREE.Color(S.sky),dk=new THREE.Color(S.night?0x0a1218:0x2a4048);const L=(t)=>sky.clone().lerp(dk,t);
-  const near=S.snow?0xd8e0e6:S.key==='autumn'||S.key==='halloween'?0x8a6a44:S.key==='spring'?0x6a9a6a:0x4f7a58;const nearC=new THREE.Color(near);if(S.night)nearC.lerp(new THREE.Color(0x10161c),.6);
+  const near=S.snow?0xd8e0e6:S.key==='autumn'||S.key==='halloween'?0xb89b83:S.key==='spring'?0x9eb8ab:0x8fae9e;const nearC=new THREE.Color(near);if(S.night)nearC.lerp(new THREE.Color(0x10161c),.6);
   ridgeMesh(G,{x0:-170,x1:170,pz:-118,base:8,amp:30,top:L(.28),bot:L(.38),snow:S.snow});
   ridgeMesh(G,{x0:-160,x1:160,pz:-96,base:5,amp:22,top:L(.42),bot:L(.55),snow:S.snow});
   ridgeMesh(G,{x0:-150,x1:150,pz:-72,base:2,amp:13,top:nearC,bot:nearC.clone().multiplyScalar(.72),snow:S.snow,fog:true});

@@ -736,11 +736,72 @@ body.seated #hint,body.seated #action{display:none!important}
 <script>
 (async function(){
   try{await Promise.race([Promise.all([document.fonts.load('800 80px "Nanum Myeongjo"','雲書學堂閣基礎魔法靈藥溫和寮體力勅令符天地玄黃第一講藥草園天下大將軍地女'),document.fonts.load('30px "Gowun Batang"','가나다 마법')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
-  try{const MISS=[];const CORE=['words.js','core.js','avatars.js','wardrobe.js','emotes.js','pets.js','spaces.js','app.js'];for(const s of ['core.js','avatars.js','wardrobe.js','emotes.js','pets.js','spaces.js','sound.js','prologue.js','app.js','focus-companions.js','profile.js','focus-alarm.js','letters.js','ladder.js','yearticket.js','charm.js','snow.js','teagate.js','social.js','garden.js','quotes.js','campus.js']){await new Promise((res,rej)=>{const el=document.createElement('script');el.src=s+'?v=20261217-tea2';el.onload=res;el.onerror=()=>{if(CORE.includes(s))rej(new Error(s+' 불러오기 실패'));else{MISS.push(s);res();}};document.body.appendChild(el);});}
+  try{const MISS=[];const CORE=['words.js','core.js','avatars.js','wardrobe.js','emotes.js','pets.js','spaces.js','app.js'];for(const s of ['core.js','avatars.js','wardrobe.js','emotes.js','pets.js','spaces.js','sound.js','prologue.js','app.js','focus-companions.js','profile.js','focus-alarm.js','letters.js','ladder.js','yearticket.js','charm.js','snow.js','teagate.js','social.js','garden.js','quotes.js','campus.js']){await new Promise((res,rej)=>{const el=document.createElement('script');el.src=s+'?v='+'20261217-storybook-3';el.onload=res;el.onerror=()=>{if(CORE.includes(s))rej(new Error(s+' 불러오기 실패'));else{MISS.push(s);res();}};document.body.appendChild(el);});}
   if(MISS.length){window.__missing=MISS;const b=document.createElement('div');b.id='missBar';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;background:#fbe3da;color:#9a3a20;border:2px solid #d0603a;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5;max-width:92vw;box-shadow:0 6px 18px rgba(0,0,0,.2);text-align:center';b.innerHTML='⚠️ 이 파일을 찾지 못했어요: <b>'+MISS.join(', ')+'</b><br><small>GitHub의 이 학당 폴더에 위 파일을 올려 주세요. 그 기능은 지금 동작하지 않아요.</small> <button style="font:inherit;border:0;border-radius:8px;padding:2px 8px;margin-left:6px" onclick="this.parentNode.remove()">닫기</button>';document.body.appendChild(b);}}
   catch(e){document.getElementById('loadTxt').textContent='학당을 열지 못했어요: '+e.message;}
 })();
 window.addEventListener('error',e=>{const l=document.getElementById('loadTxt');if(l)l.textContent='오류: '+e.message;});
 </script>
+
+<style id="watercolor-theme">
+/* Watercolor theme — presentation only; original application events and data unchanged. */
+:root{--wc-paper:#fff8e9;--wc-cream:#f3e4cd;--wc-ink:#4d4038;--wc-sage:#83957a;--wc-rose:#b66d69;--wc-line:rgba(135,105,79,.39);--wc-grain:none;--wc-wash:radial-gradient(ellipse at 7% 5%,rgba(201,145,134,.16),transparent 48%),radial-gradient(ellipse at 97% 95%,rgba(130,153,112,.19),transparent 49%),radial-gradient(ellipse at 66% 0%,rgba(221,185,124,.13),transparent 56%),linear-gradient(155deg,#fffaf0,#f6e8d2);--wc-button:radial-gradient(ellipse at 12% 10%,rgba(255,255,255,.38),transparent 65%),linear-gradient(125deg,#fff9ee,#f2e2ca);--wc-shadow:0 3px 8px rgba(89,63,46,.13),0 0 1px rgba(89,63,46,.25)}
+button,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #789379;outline-offset:2px}
+
+:root{--paper:#f9efdf;--paper2:#e9d9bf;--ink:#4d4038;--ink2:#786557;--amber:#bd8965;--amber2:#d8b182;--teal:#668c79;--rose:#b56d70;--shadow:var(--wc-shadow)}
+html,body,#stage{background:#b9b5a0}
+#stage canvas{filter:saturate(.82) contrast(.89) brightness(1.09) sepia(.065)!important}
+/* Texture lies above the live world and below the original controls. */
+#tint{background:radial-gradient(ellipse at 13% 10%,rgba(238,202,177,.18),transparent 45%),radial-gradient(ellipse at 92% 22%,rgba(183,199,177,.16),transparent 52%),radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(100,76,64,.16) 100%);mix-blend-mode:soft-light}
+#grain{background-image:var(--wc-grain);background-size:192px 192px;mix-blend-mode:soft-light;opacity:.46;pointer-events:none}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 17% 24%,rgba(246,221,192,.17),transparent 48%),radial-gradient(ellipse at 85% 76%,rgba(203,216,188,.13),transparent 44%);mix-blend-mode:screen;z-index:0}
+
+.paper,.sheet,.card,#timer,#chatLog,#facePop,#introAvColorBox,#avColorBox,#avDock,#gChat,#a2hs .bx{background-color:var(--wc-paper)!important;background-image:var(--wc-grain),var(--wc-wash)!important;background-blend-mode:soft-light,normal!important;border-color:var(--wc-line)!important;box-shadow:var(--wc-shadow)!important}
+.paper,.card{border-radius:18px 16px 20px 15px}
+.sheet{border-radius:25px 22px 0 0!important;box-shadow:0 -4px 25px rgba(74,57,44,.19)!important}
+.modal{background:rgba(71,61,52,.35)}
+#intro{background-color:#e9ddc5!important;background-image:var(--wc-grain),radial-gradient(ellipse at 20% 15%,#efd0c9,transparent 54%),radial-gradient(ellipse at 80% 65%,#bacbb3,transparent 62%),linear-gradient(145deg,#f9edda,#e9d8c1)!important;background-blend-mode:soft-light,normal,normal,normal!important;color:var(--wc-ink)!important;--i1:#e9ddc5;--i2:#b6c6ad;--i3:#e3bdb4}
+#intro .ideco .bl{opacity:.29;filter:blur(14px)}
+#intro h2,#intro p,#intro .hj{text-shadow:0 1px 1px rgba(255,255,255,.65)!important;color:var(--wc-ink)!important}
+#intro .seal{background:radial-gradient(ellipse at 30% 20%,#d4dfbd,#859b7f)!important;border:2px solid #f8efda!important;box-shadow:0 0 0 1px #9ca78c,0 5px 14px #8f9b7750!important;color:#fff9ee!important}
+#menuGrid button,.avGrid button,.dinoOptions button,.tabs button,.camGrid button,.stats div,.me-card,.ghost,.snk,.gdKinds button,.gdPots button,.gdDecos button,#tmModes button,#mapList .ic{background:var(--wc-grain),var(--wc-button)!important;background-blend-mode:soft-light,normal!important;border:1px solid var(--wc-line)!important;box-shadow:var(--wc-shadow)!important}
+#menuGrid button.on,.avGrid button.on,.dinoOptions button.on,.tabs button.on,#tmModes button.on,.gdKinds button.on,.gdPots button.on,.gdDecos button.on{background:var(--wc-grain),radial-gradient(ellipse at 20% 10%,#e7edcf,#bcccae)!important;background-blend-mode:soft-light,normal!important;border-color:#81977b!important;color:#385343!important}
+.primary,#tmGo,#chatSend,#sfUp,#nickGo{background:var(--wc-grain),radial-gradient(ellipse at 22% 10%,#d9988c,#ad6764 90%)!important;background-blend-mode:soft-light,normal!important;color:#fffaf1!important;border:1px solid #9f625b!important;box-shadow:0 2px 0 #905d5555,0 4px 10px #875c4822!important}
+.sheet input,.sheet select,.sheet textarea,.card input,#tmBook{background:rgba(255,252,243,.9)!important;border-color:#c9b99f!important;box-shadow:inset 0 1px 5px #8f745415}
+.avGrid img,.dinoOptions img,.me-card .av img,#avDock img,#introAv img{filter:none;mix-blend-mode:normal}
+.avGrid button,.dinoOptions button{background:var(--wc-grain),radial-gradient(ellipse at 35% 24%,#fdf7e8,#e3dfc8 58%,#f4e7d2)!important;background-blend-mode:soft-light,normal!important}
+#miniC{filter:saturate(.85) contrast(.94) sepia(.07)}
+#miniN,.note,.dmM span,.book p{box-shadow:var(--wc-shadow)}
+.sh,.sec,#tmTime,#chip b{color:#665141}
+#tmTime{font-variant-numeric:tabular-nums}
+#hint{text-shadow:0 1px 3px #4e433c,0 0 7px #4e433c}
+
+/* Clean paper-free palette: no noise, grain, or mottled washes. */
+:root{--wc-grain:none;--wc-wash:linear-gradient(#fffaf3,#fffaf3);--wc-button:linear-gradient(#fffdf8,#fffdf8);--wc-paper:#fffaf3;--wc-cream:#f5ecdf;--wc-line:#d9cbbc;--wc-shadow:0 3px 10px rgba(89,63,46,.08);--wc-ink:#514237}
+
+#intro{background:#f8f0e4!important;background-image:none!important;background-blend-mode:normal!important;--ink:#514237;--i1:#f8f0e4;--i2:#f8f0e4;--i3:#f8f0e4;--i4:transparent}
+#intro::before,#intro .ideco .bl,#intro .ideco .grain,#intro .ideco .dots,#intro .ideco .roof{display:none!important}
+#intro .seal{background:#9ba98d!important;border:3px solid #fffaf3!important;box-shadow:0 0 0 1px #9ba98d,0 4px 10px #60574115!important;color:#fffdf6!important}
+#intro h2,#intro p,#intro .hj{color:#514237!important;text-shadow:none!important}
+#intro .ichips span{background:#fffdf7;color:#514237}
+#grain,#stage::after{display:none!important}
+#tint{background:none!important}
+html,body,#stage{background:#f6eee1}
+#stage canvas{filter:none!important}
+.paper,.sheet,.card,#timer,#chatLog,#facePop,#introAvColorBox,#avColorBox,#avDock,#gChat,#a2hs .bx{background:#fffaf3!important;background-image:none!important;background-blend-mode:normal!important}
+#menuGrid button,.avGrid button,.dinoOptions button,.tabs button,.camGrid button,.stats div,.me-card,.ghost,.snk,.gdKinds button,.gdPots button,.gdDecos button,#tmModes button,#mapList .ic{background:#fffdf8!important;background-image:none!important}
+#menuGrid button.on,.avGrid button.on,.dinoOptions button.on,.tabs button.on,#tmModes button.on,.gdKinds button.on,.gdPots button.on,.gdDecos button.on{background:#e6ebdf!important;background-image:none!important;border-color:#91a286!important;color:#385343!important}
+.primary,#tmGo,#chatSend,#sfUp,#nickGo{background:#ad6764!important;background-image:none!important}
+.gdBig{background:#f7f1e6!important;background-image:none!important}
+</style>
+<style id="storybook-clean-final">
+#intro{background:#faf5ec!important;background-image:none!important}
+#intro .seal{background:#8b7867!important;box-shadow:none!important;border:3px solid #fffaf3!important;color:#fffaf3!important}
+#intro::before,#intro .ideco .bl,#intro .ideco .grain,#grain,#stage::after,#tint{display:none!important}
+#stage canvas,#miniC,.avGrid img,.dinoOptions img,.companion-image{filter:none!important}
+#intro .ichips span{background:#fffdf9!important;border:1px solid #e7ddcf}
+#intro .seal:before,#intro .seal:after{background-image:none!important}
+</style>
 </body>
 </html>

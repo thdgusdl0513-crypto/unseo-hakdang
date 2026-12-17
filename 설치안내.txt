@@ -1,0 +1,7 @@
+몽원학당 · 동화책풍 3D 수정 패치
+
+기존 프로젝트 폴더에 ZIP 내부 파일을 같은 경로로 덮어쓰세요. 기존 파일을 먼저 백업하세요.
+이 ZIP은 독립 실행용 완전한 프로젝트가 아니라 수정 패치입니다. app.js, words.js, firebase-config.js, cloud.js, focus-companions.js, companion-animations.css 등 기존 프로젝트의 나머지 파일은 삭제하지 마세요.
+수정: core.js, avatars.js, pets.js, wardrobe.js, spaces.js, index.html. teahouse.html은 이전 깨끗한 UI 버전입니다. 기타 제공받은 JS 및 PNG는 원본 그대로 포함했습니다.
+PNG 경로: assets/theme/ 및 assets/companions/characters/.
+화면 전체의 노이즈나 종이 질감은 적용하지 않습니다.
