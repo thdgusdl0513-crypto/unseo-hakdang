@@ -43,6 +43,13 @@ function ensure(){try{if(typeof cache==='undefined'||!cache.campus)return;const 
   sp.obs.push({x:X,z:Z,r:1.9});sp.obs.push({x:X-2.75,z:Z,r:.55});
   sp.triggers.push({x:X-2.6,z:Z,r:2.3,act:'tea',title:'다정 찻집 들어가기',sub:'고민을 들어주는 찻집'});
   if(sp.tick)sp.tick.push(t=>{b.glow.material.color.setHSL(.11,1,.72+Math.sin(t*2)*.06);});}catch(e){console.warn('teagate',e);}}
-ensure();setInterval(ensure,1500);
+window.TEA_POS={x:X,z:Z};
+/* 학당 지도 목록에 찻집 추가 */
+function addMapItem(){const L=document.getElementById('mapList');if(!L||document.getElementById('mapTea'))return;const b=document.createElement('button');b.id='mapTea';b.type='button';
+  b.innerHTML='<span class="ic">🍵</span><span><b>다정 찻집</b><small>마당 오른쪽 · 고민을 들어주는 찻집</small></span><em>쉬어 가기</em>';
+  b.addEventListener('click',()=>{try{goNear('campus',X-3.2,Z);setTimeout(()=>{try{me.root.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camManual=performance.now();}catch(e){}},ST.space==='campus'?30:650);setTimeout(()=>{try{toast('🍵 다정 찻집 앞이에요<small>아래 \'다정 찻집 들어가기\'를 눌러요</small>');}catch(e){}},700);}catch(e){window.openTeahouse();}});
+  const c=L.querySelector('[data-go="campus"]');if(c&&c.nextSibling)L.insertBefore(b,c.nextSibling);else L.appendChild(b);}
+addMapItem();
+ensure();setInterval(()=>{ensure();addMapItem();},1500);
 window.openTeahouse=()=>{try{if(typeof pushPresence==='function')pushPresence(true);}catch(e){}location.href='teahouse.html?back';};
 })();
