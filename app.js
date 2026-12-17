@@ -410,7 +410,7 @@ let gKey='',gAct=null;
 function setGuide(force){let k='',t='',ico='',act=null;const p=me.root.position;
   if(ST.sitting>=0){if(ST.space==='dorm'){k='sit';ico='🪑';t='일어나기';act=()=>standUp();}}
   else if(!path.length){const tr=SP.triggers.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.r);const dr=ST.space==='campus'?SP.doors.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.r+2.2):null;const si=nearestSeat(1.6);
-    if(tr){k='tr'+tr.act;ico=tr.act==='board'?'📌':tr.act==='playlist'?'🎵':'📖';t=tr.title;act=()=>openSheet(tr.act);}
+    if(tr){k='tr'+tr.act;ico=tr.act==='tea'?'🍵':tr.act==='board'?'📌':tr.act==='playlist'?'🎵':'📖';t=tr.title;act=tr.act==='tea'?()=>window.openTeahouse&&window.openTeahouse():()=>openSheet(tr.act);}
     else if(dr){k='door'+dr.to;ico='🚪';t=NAMEOF[dr.to]+' 들어가기';act=()=>enterSpace(dr.to);}
     else if(si>=0){k='seat'+si;ico=ST.space==='training'?'🧘':'🪑';t=ST.space==='dorm'?'의자에 앉기':'자리에 앉아 타이머 켜기';act=()=>sitDown(si);}
     else if(ST.space!=='campus'&&ST.space!=='dorm'){k='findseat';ico='🪑';t='빈 자리 찾아 앉기';act=()=>{const i=nearestSeat(99);if(i>=0){const st=SP.seats[i];autoSit=i;path=[{x:st.x,z:st.z}];}};}}
