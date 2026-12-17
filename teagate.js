@@ -41,7 +41,7 @@ function build(){const G=new THREE.Group();G.position.set(X,0,Z);G.rotation.y=-M
 let BUILT=null,t0=performance.now();
 function ensure(){try{if(typeof cache==='undefined'||!cache.campus)return;const sp=cache.campus;if(sp.__tea)return;sp.__tea=true;const b=build();sp.G.add(b.G);
   sp.obs.push({x:X,z:Z,r:1.9});sp.obs.push({x:X-2.75,z:Z,r:.55});
-  sp.triggers.push({x:X-3.6,z:Z,r:1.6,act:'tea',title:'다정 찻집 들어가기',sub:'고민을 들어주는 찻집'});
+  sp.triggers.push({x:X-2.6,z:Z,r:2.3,act:'tea',title:'다정 찻집 들어가기',sub:'고민을 들어주는 찻집'});
   if(sp.tick)sp.tick.push(t=>{b.glow.material.color.setHSL(.11,1,.72+Math.sin(t*2)*.06);});}catch(e){console.warn('teagate',e);}}
 ensure();setInterval(ensure,1500);
 window.openTeahouse=()=>{try{if(typeof pushPresence==='function')pushPresence(true);}catch(e){}location.href='teahouse.html?back';};
