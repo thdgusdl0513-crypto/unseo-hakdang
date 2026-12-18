@@ -16,7 +16,7 @@ const st=document.createElement('style');st.textContent=`
 #snowBar .ball.max{animation:snPulse .4s infinite alternate}@keyframes snPulse{to{box-shadow:0 0 0 4px rgba(80,150,255,.45)}}
 #snowBar button.off{opacity:.45}#snowBar .meter{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:#2a4a6a;background:rgba(255,255,255,.9);border-radius:14px;padding:5px 10px;min-width:92px}
 #snowBar .meter u{display:block;width:84px;height:8px;border-radius:5px;background:#dfe9f4;margin-top:3px;overflow:hidden}#snowBar .meter u b{display:block;height:100%;background:linear-gradient(90deg,#9cd0ff,#3a86d8)}
-#snHud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom) + var(--mmLift,0px));z-index:6;display:none;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:#24405e;pointer-events:none;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#snHud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(162px + env(safe-area-inset-bottom) + var(--mmLift,0px));z-index:6;display:none;gap:6px;align-items:center;font-size:12.5px;font-weight:700;color:#24405e;pointer-events:none;max-width:96vw;flex-wrap:wrap;justify-content:center}
 #snHud.show{display:flex}#snHud>span{background:rgba(255,255,255,.88);border-radius:12px;padding:3px 9px;white-space:nowrap;box-shadow:0 2px 6px rgba(20,40,80,.12)}#snHud .hp{letter-spacing:1px}#snHud .tip{background:rgba(30,60,110,.78);color:#fff}
 #snFx{position:fixed;inset:0;pointer-events:none;z-index:35}#snFx b{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #2a5a9a,0 0 8px rgba(40,90,180,.6);animation:snUp 1s ease-out forwards;white-space:nowrap}
 #snFx b.red{color:#ffecec;text-shadow:0 2px 0 #b8322a,0 0 8px rgba(200,40,40,.6)}#snFx b.gold{color:#fff6c8;text-shadow:0 2px 0 #b07a10,0 0 10px rgba(240,180,40,.8);font-size:26px}
@@ -25,6 +25,8 @@ const st=document.createElement('style');st.textContent=`
 #snSplat i{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 55%,rgba(235,245,255,.95) 56% 70%,rgba(255,255,255,0) 72%)}
 #snSplat.ice{background:radial-gradient(ellipse at center,rgba(200,235,255,0) 40%,rgba(160,215,255,.75) 100%)}
 body.snShake canvas{animation:snShake .32s}@keyframes snShake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+#snowBar.on button.ic{width:46px;height:46px;padding:0;border-radius:50%;font-size:21px;display:grid;place-items:center}#snowBar .off2{padding:7px 13px;font-size:13px;border-radius:18px;opacity:.92}#snowBar .x{width:32px;height:32px;padding:0;border-radius:50%;font-size:13px;opacity:.75}
+#snHud.mini>span{padding:2px 9px;font-size:12px;background:rgba(255,255,255,.8);box-shadow:none}
 #snDeco{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#f4f9ff;border-top:2px solid #9cc8f0;border-radius:18px 18px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(20,40,80,.18);max-height:46vh;overflow:auto}
 #snDeco.show{display:block}#snDeco h4{margin:2px 0 8px;font-size:15px;color:#24405e;display:flex;justify-content:space-between;align-items:center}#snDeco .tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}#snDeco .tabs button{flex:none;padding:6px 10px;border-radius:14px;border:1px solid #cfe0f2;background:#fff;font-size:13px;margin:0;width:auto}#snDeco .tabs button.on{background:#3a86d8;color:#fff;border-color:#3a86d8}
 #snDeco .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#snDeco .opts button{padding:9px 2px;border-radius:12px;border:2px solid #dbe7f4;background:#fff;font-size:12.5px;margin:0;width:auto;line-height:1.3}#snDeco .opts button.on{border-color:#3a86d8;background:#e3f0ff}#snDeco .opts button big{display:block;font-size:20px}
@@ -142,7 +144,7 @@ function puff(x,y,z,n,big){for(let i=0;i<(n||10);i++){const m=new THREE.Mesh(bal
   if(big){const ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.04,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.08,z);ring.userData={ring:1,t:NOW()};scene.add(ring);PUFF.push(ring);}}
 function land(o){const b=o.b;scene.remove(o.m);scene.remove(o.sh);puff(b.tx,.3,b.tz,10,true);
   if(b.by!==MYID&&ST.space==='campus'){const p=me.root.position;const L=Math.hypot(b.tx-b.x,b.tz-b.z)||1;const ux=(b.tx-b.x)/L,uz=(b.tz-b.z)/L;const ax=p.x-b.x,az=p.z-b.z;const along=ax*ux+az*uz,off=Math.abs(ax*uz-az*ux);if(along>0&&along<L+.5&&off<1.4)pop(p.x,2.2,p.z,'💨 피했다!');}}
-function gotHit(b){const dmg=(+b.p||0)>=.95?2:1;G.hp=Math.max(0,G.hp-dmg);const p=me.root.position;
+function gotHit(b){if(!SNOWON)setSnowOn(true,true);const dmg=(+b.p||0)>=.95?2:1;G.hp=Math.max(0,G.hp-dmg);const p=me.root.position;
   const dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz)||1;const nx=p.x+dx/d*.6,nz=p.z+dz/d*.6;if(typeof blockedAt!=='function'||!blockedAt(nx,nz)){const sx=p.x,sz=p.z,t0=NOW();(function kb(){const k=Math.min(1,(NOW()-t0)/180);p.x=sx+(nx-sx)*k;p.z=sz+(nz-sz)*k;if(k<1)requestAnimationFrame(kb);else try{pushPresence(true);}catch(e){}})();}
   wobble(me.root,dx>0?-1:1);splatMe();document.body.classList.remove('snShake');void document.body.offsetWidth;document.body.classList.add('snShake');setTimeout(()=>document.body.classList.remove('snShake'),340);
   pop(p.x,2.3,p.z,dmg>1?'-2 💥':'-1','red');try{if(navigator.vibrate)navigator.vibrate(dmg>1?[60,40,90]:60);}catch(e){}
@@ -176,15 +178,19 @@ window.__snowRecv=(m)=>{const d=m.data||{};if(m.isMe||ST.space!=='campus')return
       pop(q.x,2.5,q.z,h.frz?'🧊 꽁꽁!':G.combo>1?`🔥 ${G.combo}연속!`:(dmg>1?'💥 크리티컬!':'🎯 명중!'),h.frz||G.combo>1||dmg>1?'gold':'');try{if(navigator.vibrate)navigator.vibrate(30);}catch(e){}}
     else if(r){pop(r.A.root.position.x,2.3,r.A.root.position.z,'-'+dmg,'red');}renderHud();}};
 /* ================= 버튼 · 표시 ================= */
-function renderBar(){
+let SNOWON=false;try{SNOWON=localStorage.getItem('snowMode')==='1';}catch(e){}
+function setSnowOn(v,quiet){SNOWON=!!v;try{localStorage.setItem('snowMode',v?'1':'0');}catch(e){}renderBar();renderHud();
+  if(v&&!quiet)toast('❄️ 눈놀이 시작!'+(matchMedia('(pointer:fine)').matches?'<small>F를 꾹 눌러 힘 모으기 · 방향키·마우스로 조준 · Space로 피하기</small>':'<small>❄️를 꾹 누른 채 끌면 조준 · 💨를 밀면 그쪽으로 피해요</small>'));}
+function renderBar(){bar.classList.toggle('on',SNOWON&&!BUILD);
   if(BUILD&&BUILD.stage==='roll'){const i=BUILD.balls.length;bar.innerHTML=BUILD.lifting?'':`<span class="meter">${['몸통','가운데','머리'][i]} 크기<u><b id="snMeter" style="width:0%"></b></u></span><button class="paper" data-b="place">${i===0?'📍 여기에 두기':'⬆️ 위에 올리기'}</button>${i>=2?'<button class="paper" data-b="deco">🎨 꾸미기</button>':''}<button class="paper" data-b="cancel">✖</button>`;}
   else if(BUILD)bar.innerHTML='';
-  else bar.innerHTML=`<button class="paper" data-b="man">⛄ 눈사람</button><button class="paper ball" data-b="ball"><i></i>❄️ 던지기</button><button class="paper" data-b="dash">💨 피하기</button>`;}
-function renderHud(){if(BUILD){hud.innerHTML=BUILD.stage==='roll'?`<span class="tip">🚶 걸으면 눈덩이가 굴러가며 커져요 (${BUILD.balls.length}/3)</span>`:'';return;}
+  else if(!SNOWON)bar.innerHTML=`<button class="paper off2" data-b="on">❄️ 눈놀이</button>`;
+  else bar.innerHTML=`<button class="paper ic" data-b="man" aria-label="눈사람 만들기">⛄</button><button class="paper ic ball" data-b="ball" aria-label="던지기 (꾹 눌러 힘 모으기)"><i></i>❄️</button><button class="paper ic" data-b="dash" aria-label="피하기">💨</button><button class="paper x" data-b="off" aria-label="눈놀이 끄기">✕</button>`;}
+function renderHud(){hud.classList.toggle('mini',!BUILD);if(BUILD){hud.innerHTML=BUILD.stage==='roll'?`<span class="tip">🚶 걸으면 눈덩이가 굴러가며 커져요 (${BUILD.balls.length}/3)</span>`:'';return;}
   const hp='❤️'.repeat(G.hp)+'🤍'.repeat(3-G.hp);const am='❄️ '+G.ammo+'/5';
   const top=Object.entries(G.score).sort((a,b)=>b[1].h-a[1].h).slice(0,3).map(([id,s],i)=>`${['🥇','🥈','🥉'][i]}${E(String(s.nk||nameOf(id)||'친구').slice(0,6))} ${s.h}`).join(' ');
-  const tip=G.thrown?'':(matchMedia('(pointer:fine)').matches?'<span class="tip">F 꾹 + 방향키·마우스로 조준 · Space + 방향키로 피하기</span>':'<span class="tip">❄️ 꾹 누른 채 끌어서 조준 · 💨 밀어서 그쪽으로 피하기</span>');
-  hud.innerHTML=tip+`<span class="hp">${hp}</span><span>${am}</span><span>🎯 ${G.hits}</span>${top?`<span>${top}</span>`:''}`;}
+  if(!SNOWON){hud.innerHTML='';return;}
+  hud.innerHTML=`<span>${hp} · ${am} · 🎯 ${G.hits}</span>${top?`<span>${top}</span>`:''}`;}
 /* ---- 조준 화살표 ---- */
 const aimG=new THREE.Group();{const am=new THREE.MeshBasicMaterial({color:0x3a86d8,transparent:true,opacity:.55,depthWrite:false});const shaft=new THREE.Mesh(new THREE.PlaneGeometry(.26,1),am);shaft.rotation.x=-Math.PI/2;shaft.position.z=-.5;aimG.add(shaft);
   const hs=new THREE.Shape();hs.moveTo(0,0);hs.lineTo(-.45,-.6);hs.lineTo(.45,-.6);hs.lineTo(0,0);const head=new THREE.Mesh(new THREE.ShapeGeometry(hs),am);head.rotation.x=-Math.PI/2;aimG.add(head);aimG.userData={shaft,head,am};}
@@ -204,13 +210,13 @@ bar.addEventListener('pointerup',e=>{
   if(charging){charging=false;btnDown=null;const pw=Math.min(1,(NOW()-chargeStart)/900);throwBall(pw<.15?0:pw,AIM);AIM=null;return;}
   if(dashDown){const dx=e.clientX-dashDown.x,dy=e.clientY-dashDown.y;dashDown=null;dash(Math.hypot(dx,dy)>DRAG?camDir(dx,dy):heldDir());}});
 bar.addEventListener('pointercancel',()=>{charging=false;btnDown=null;dashDown=null;AIM=null;});
-bar.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;if(k==='man')startBuild();else if(k==='place')placeBall();else if(k==='deco'){if(!BUILD||BUILD.balls.length<2){toast('눈덩이를 2개 이상 쌓아야 꾸밀 수 있어요');return;}openDeco();}else if(k==='cancel')cancelBuild();});
+bar.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;if(k==='on'){setSnowOn(true);return;}if(k==='off'){setSnowOn(false);return;}if(k==='man')startBuild();else if(k==='place')placeBall();else if(k==='deco'){if(!BUILD||BUILD.balls.length<2){toast('눈덩이를 2개 이상 쌓아야 꾸밀 수 있어요');return;}openDeco();}else if(k==='cancel')cancelBuild();});
 /* 키보드: F 누르고 있는 동안 방향키·WASD = 조준(걷지 않음), Space + 방향키 = 그쪽으로 피하기 */
 let kCharge=0;const typing=()=>/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
 const KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 function keyAim(){let kx=0,kz=0;Object.keys(aimingKeys).forEach(c=>{if(aimingKeys[c]){kx+=KM[c][0];kz+=KM[c][1];}});return camDir(kx,kz);}
 function heldDir(){try{return camDir((keys.right||0)-(keys.left||0),(keys.down||0)-(keys.up||0));}catch(e){return null;}}
-addEventListener('keydown',e=>{if(!isSnow()||BUILD||typing()||ST.sitting>=0)return;
+addEventListener('keydown',e=>{if(!isSnow()||!SNOWON||BUILD||typing()||ST.sitting>=0)return;
   if(e.code==='KeyF'){e.preventDefault();if(!kCharge&&!e.repeat){kCharge=NOW();AIM=null;try{keys.up=keys.down=keys.left=keys.right=0;}catch(err){}}return;}
   if(kCharge&&KM[e.code]){e.preventDefault();e.stopImmediatePropagation();aimingKeys[e.code]=1;const a=keyAim();if(a)AIM=a;return;}
   if(e.code==='Space'&&!e.repeat){e.preventDefault();dash(heldDir());}},true);
@@ -242,7 +248,7 @@ let lastP=null;
   const db=bar.querySelector('[data-b="dash"]');if(db)db.classList.toggle('off',now<G.dashCD);
   const show=isSnow()&&!!window.__entered&&ST.sitting<0&&!document.querySelector('.modal.show');const showBar=show&&!(BUILD&&BUILD.stage==='deco');
   if(bar.classList.contains('show')!==showBar)bar.classList.toggle('show',showBar);
-  if(hud.classList.contains('show')!==show)hud.classList.toggle('show',show);
+  const showHud=show&&(SNOWON||!!BUILD)&&!!hud.innerHTML;if(hud.classList.contains('show')!==showHud)hud.classList.toggle('show',showHud);
   if(BUILD&&!isSnow())cancelBuild();})();
 /* 마당 들어올 때마다 눈사람 다시 그리기 */
 let lastSp='';setInterval(()=>{subSnow();const k=ST.space+'|'+isSnow();if(k!==lastSp){lastSp=k;renderSnowmen();}},800);
